@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Indoor</title>
+    <style>
+        body { font-family: sans-serif; background: #121816; color: #e0f2f1; margin: 0; padding: 20px; }
+        .contenedor { max-width: 700px; margin: auto; }
+        h1 { text-align: center; color: #69f0ae; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .card { background: #1e2724; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .valor { font-size: 32px; font-weight: bold; color: #00e676; margin-top: 10px; }
+        .panel-control { background: #1e2724; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        button { padding: 14px 24px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; }
+        .btn-regar { background: #00c853; color: #000; }
+        .btn-parar { background: #ff5252; color: #fff; }
+        .btn-guardar { background: #29b6f6; color: #000; padding: 10px 18px; }
+        input[type="number"] { width: 65px; padding: 8px; border-radius: 6px; border: none; font-size: 16px; text-align: center; }
+        .fila { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; border-bottom: 1px solid #2c3834; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1>🌱 Panel de Control Indoor</h1>
+
+    <!-- Sensores de Suelo -->
+    <div class="grid">
+        <div class="card"><div>Maceta 1</div><div class="valor"><span id="s1">--</span>%</div></div>
+        <div class="card"><div>Maceta 2</div><div class="valor"><span id="s2">--</span>%</div></div>
+        <div class="card"><div>Maceta 3</div><div class="valor"><span id="s3">--</span>%</div></div>
+    </div>
+
+    <!-- Clima DHT22 -->
+    <div class="grid">
+        <div class="card"><div>🌡️ Temperatura Indoor</div><div class="valor" style="color:#ffab40"><span id="temp">--</span> °C</div></div>
+        <div class="card"><div>💧 Humedad Ambiente</div><div class="valor" style="color:#40c4ff"><span id="hum">--</span> %</div></div>
+    </div>
+
+    <!-- Botón de Riego Manual -->
+    <div class="panel-control" style="text-align: center;">
+        <h3>Bomba de Riego: <span id="estado-bomba" style="color:#ff5252">APAGADA</span></h3>
+        <button class="btn-regar" onclick="controlBomba('on')">💦 Regar Ahora</button>
+        <button class="btn-parar" onclick="controlBomba('off')">🛑 Apagar Bomba</button>
+    </div>
+
+    <!-- Diferenciales del Indoor -->
+    <div class="panel-control">
+        <h3>⚙️ Diferenciales Automáticos</h3>
+        <div class="fila">
+            <label>Activar Riego Automático por diferencial:</label>
+            <input type="checkbox" id="modo_auto" style="transform: scale(1.5);">
+        </div>
+        <div class="fila">
+            <label>Regar si el suelo baja de (%):</label>
+            <input type="number" id="min_humedad" value="35">
+        </div>
+        <div class="fila">
+            <label>Encender ventilación si temp. pasa de (°C):</label>
+            <input type="number" id="max_temp" value="28" step="0.5">
+        </div>
+        <div class="fila">
+            <span>Estado Ventilación / Clima:</span>
+            <strong id="estado-clima">APAGADO</strong>
+        </div>
+        <button class="btn-guardar" onclick="guardarConfig()">💾 Guardar Diferenciales</button>
+    </div>
+</div>
+
+<script>
+    function controlBomba(accion) {
+        fetch('/bomba/' + accion).then(r => r.json()).then(actualizarEstadoBomba);
+    }
+
+    function actualizarEstadoBomba(data) {
+        const el = document.getElementById('estado-bomba');
+        el.innerText = data.bomba_activa ? "REGANDO 🌱" : "APAGADA";
+        el.style.color = data.bomba_activa ? "#00e676" : "#ff5252";
+    }
+
+    function guardarConfig() {
+        const payload = {
+            modo_auto: document.getElementById('modo_auto').checked,
+            min_humedad: document.getElementById('min_humedad').value,
+            max_temp: document.getElementById('max_temp').value
+        };
+        fetch('/config', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        }).then(() => alert("Diferenciales actualizados"));
+    }
+
+    setInterval(() => {
+        fetch('/datos').then(r => r.json()).then(data => {
+            document.getElementById('s1').innerText = data.sensores.s1;
+            document.getElementById('s2').innerText = data.sensores.s2;
+            document.getElementById('s3').innerText = data.sensores.s3;
+            document.getElementById('temp').innerText = data.sensores.temp;
+            document.getElementById('hum').innerText = data.sensores.hum;
+            
+            actualizarEstadoBomba(data.estado);
+            document.getElementById('estado-clima').innerText = data.estado.clima_activo ? "ENCENDIDO ❄️" : "APAGADO";
+        });
+    }, 2000);
+</script>
+</body>
+</html>
