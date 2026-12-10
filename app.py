@@ -6,7 +6,7 @@ import ssl
 app = Flask(__name__)
 
 # --- CONFIGURACIÓN (COMPLETÁ TUS DATOS ACÁ) ---
-MQTT_BROKER = "https://emqxsl.com" # Tu dirección exacta de EMQX
+MQTT_BROKER = "https://obe16bf3.aka.us-east-1.emqxsl.com" # Tu dirección exacta de EMQX
 MQTT_PORT = 8883
 MQTT_USER = "indoor"          # Poné el usuario que creaste recién en EMQX
 MQTT_PASS = "TU_CLAVE_EMQX"   # Poné la contraseña que creaste recién en EMQX
