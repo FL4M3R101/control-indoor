@@ -8,8 +8,8 @@ app = Flask(__name__)
 # --- CONFIGURACIÓN (COMPLETÁ TUS DATOS ACÁ) ---
 MQTT_BROKER = "obe16bf3.aka.us-east-1.emqxsl.com" # Tu dirección exacta de EMQX
 MQTT_PORT = 8883
-MQTT_USER = "indoor"          # Poné el usuario que creaste recién en EMQX
-MQTT_PASS = "TU_CLAVE_EMQX"   # Poné la contraseña que creaste recién en EMQX
+MQTT_USER = "invitado"          # Poné el usuario que creaste recién en EMQX
+MQTT_PASS = "plantas2026"   # Poné la contraseña que creaste recién en EMQX
 CLAVE_WEB = "plantas2026"     # Contraseña que le pedirá la página a quienes entren
 # ----------------------------------------------
 
