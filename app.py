@@ -1,22 +1,20 @@
 from flask import Flask, render_template, jsonify, request, Response
 import paho.mqtt.client as mqtt
 import json
-import ssl
 
 app = Flask(__name__)
 
-# --- CONFIGURACIÓN (COMPLETÁ TUS DATOS ACÁ) ---
-MQTT_BROKER = "obe16bf3.aka.us-east-1.emqxsl.com" # Tu dirección exacta de EMQX
+# --- CONFIGURACIÓN ---
+MQTT_BROKER = "https://emqxsl.com"
 MQTT_PORT = 8883
-MQTT_USER = "Indoor"          # Poné el usuario que creaste recién en EMQX
-MQTT_PASS = "plantas2026"   # Poné la contraseña que creaste recién en EMQX
-CLAVE_WEB = "plantas2026"     # Contraseña que le pedirá la página a quienes entren
-# ----------------------------------------------
+MQTT_USER = "Indoor"
+MQTT_PASS = "plantas2026"
+CLAVE_WEB = "plantas2026"
+# ---------------------
 
 datos_indoor = {
-    "s1": 0, "s2": 0, "s3": 0,
-    "temp": 0.0, "hum": 0.0,
-    "bomba_activa": False
+    "sensores": {"s1": 0, "s2": 0, "s3": 0, "temp": 0.0, "hum": 0.0},
+    "estado": {"bomba_activa": False, "clima_activo": False}
 }
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -24,21 +22,27 @@ client.username_pw_set(MQTT_USER, MQTT_PASS)
 client.tls_set()
 
 def on_connect(client, userdata, flags, reason_code, properties):
+    print("Conectado a EMQX con codigo:", reason_code)
     client.subscribe("indoor/sensores")
 
 def on_message(client, userdata, msg):
     global datos_indoor
     try:
-        datos_indoor = json.loads(msg.payload.decode())
-    except Exception:
-        pass
+        recibido = json.loads(msg.payload.decode())
+        datos_indoor["sensores"]["s1"] = recibido.get("s1", 0)
+        datos_indoor["sensores"]["s2"] = recibido.get("s2", 0)
+        datos_indoor["sensores"]["s3"] = recibido.get("s3", 0)
+        datos_indoor["sensores"]["temp"] = recibido.get("temp", 0.0)
+        datos_indoor["sensores"]["hum"] = recibido.get("hum", 0.0)
+        datos_indoor["estado"]["bomba_activa"] = recibido.get("bomba_activa", False)
+    except Exception as e:
+        print("Error leyendo JSON:", e)
 
 client.on_connect = on_connect
 client.on_message = on_message
 client.connect_async(MQTT_BROKER, MQTT_PORT, 60)
 client.loop_start()
 
-# Pide contraseña al entrar al link para que solo entren personas autorizadas
 @app.before_request
 def proteger_pagina():
     auth = request.authorization
@@ -56,19 +60,26 @@ def index():
 def obtener_datos():
     return jsonify(datos_indoor)
 
-@app.route('/bomba')
-def control_bomba():
-    estado = request.args.get('estado')
-    if estado in ['on', 'off']:
-        client.publish("indoor/bomba", estado)
-        datos_indoor["bomba_activa"] = (estado == 'on')
-    return jsonify(bomba_activa=datos_indoor["bomba_activa"])
+@app.route('/bomba/<accion>')
+def control_bomba(accion):
+    if accion in ['on', 'off']:
+        client.publish("indoor/bomba", accion)
+        datos_indoor["estado"]["bomba_activa"] = (accion == 'on')
+    return jsonify(datos_indoor["estado"])
 
-@app.route('/config')
+@app.route('/config', methods=['GET', 'POST'])
 def actualizar_config():
-    auto = request.args.get('auto', '0')
-    hum = request.args.get('hum', '35')
-    payload = json.dumps({"auto": int(auto), "hum": float(hum)})
+    if request.method == 'POST':
+        body = request.get_json(silent=True) or {}
+        auto = 1 if body.get('modo_auto') else 0
+        hum = float(body.get('min_humedad', 35))
+        temp = float(body.get('max_temp', 28))
+    else:
+        auto = int(request.args.get('auto', '0'))
+        hum = float(request.args.get('hum', '35'))
+        temp = float(request.args.get('temp', '28'))
+
+    payload = json.dumps({"auto": auto, "hum": hum, "temp": temp})
     client.publish("indoor/config", payload)
     return "OK"
 
