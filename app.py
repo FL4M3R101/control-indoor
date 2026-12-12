@@ -21,7 +21,7 @@ datos_indoor = {
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.username_pw_set(MQTT_USER, MQTT_PASS)
-client.tls_set(cert_reqs=ssl.CERT_NONE)
+client.tls_set()
 
 def on_connect(client, userdata, flags, reason_code, properties):
     client.subscribe("indoor/sensores")
