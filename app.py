@@ -45,7 +45,7 @@ datos_indoor = {
     "estado": {"bomba_activa": False, "clima_activo": False}
 }
 
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="Web_Render_Indoor")
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.username_pw_set(MQTT_USER, MQTT_PASS)
 client.tls_set(ca_certs=ca_file.name)
 
