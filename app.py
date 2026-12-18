@@ -1,7 +1,7 @@
 from flask import Flask, render_template, jsonify, request, Response
 import paho.mqtt.client as mqtt
 import json
-import tempfile
+import ssl
 
 app = Flask(__name__)
 
@@ -13,33 +13,6 @@ MQTT_PASS = "plantas2026"
 CLAVE_WEB = "plantas2026"
 # ---------------------
 
-CA_CERT = """-----BEGIN CERTIFICATE-----
-MIIDjjCCAnagAwIBAgIQAzrx5qcRqaC7KGSxHQn65TANBgkqhkiG9w0BAQsFADBh
-MQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3
-d3cuZGlnaWNlcnQuY29tMSAwHgYDVQQDExdEaWdpQ2VydCBHbG9iYWwgUm9vdCBH
-MjAeFw0xMzA4MDExMjAwMDBaFw0zODAxMTUxMjAwMDBaMGExCzAJBgNVBAYTAlVT
-MRUwEwYDVQQKEwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5j
-b20xIDAeBgNVBAMTF0RpZ2lDZXJ0IEdsb2JhbCBSb290IEcyMIIBIjANBgkqhkiG
-9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuzfNNNx7a8myaJCtSnX/RrohCgiN9RlUyfuI
-2/Ou8jqJkTx65qsGGmvPrC3oXgkkRLpimn7Wo6h+4FR1IAWsULecYxpsMNzaHxmx
-1x7e/dfgy5SDN67sH0NO3Xss0r0upS/kqbitOtSZpLYl6ZtrAGCSYP9PIUkY92eQ
-q2EGnI/yuum06ZIya7XzV+hdG82MHauVBJVJ8zUtluNJbd134/tJS7SsVQepj5Wz
-tCO7TG1F8PapspUwtP1MVYwnSlcUfIKdzXOS0xZKBgyMUNGPHgm+F6HmIcr9g+UQ
-vIOlCsRnKPZzFBQ9RnbDhxSJITRNrw9FDKZJobq7nMWxM4MphQIDAQABo0IwQDAP
-BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBhjAdBgNVHQ4EFgQUTiJUIBiV
-5uNu5g/6+rkS7QYXjzkwDQYJKoZIhvcNAQELBQADggEBAGBnKJRvDkhj6zHd6mcY
-1Yl9PMWLSn/pvtsrF9+wX3N3KjITOYFnQoQj8kVnNeyIv/iPsGEMNKSuIEyExtv4
-NeF22d+mQrvHRAiGfzZ0JFrabA0UWTW98kndth/Jsw1HKj2ZL7tcu7XUIOGZX1NG
-Fdtom/DzMNU+MeKNhJ7jitralj41E6Vf8PlwUHBHQRFXGU7Aj64GxJUTFy8bJZ91
-8rGOmaFvE7FBcf6IKshPECBV1/MUReXgRPTqh5Uykw7+U0b6LJ3/iyK5S9kJRaTe
-pLiaWN0bfVKfjllDiIGknibVb63dDcY3fe0Dkhvld1927jyNxF1WW6LZZm6zNTfl
-MrY=
------END CERTIFICATE-----"""
-
-ca_file = tempfile.NamedTemporaryFile(delete=False, suffix=".crt")
-ca_file.write(CA_CERT.encode("utf-8"))
-ca_file.close()
-
 datos_indoor = {
     "sensores": {"s1": 0, "s2": 0, "s3": 0, "temp": 0.0, "hum": 0.0},
     "estado": {"bomba_activa": False, "clima_activo": False}
@@ -47,7 +20,8 @@ datos_indoor = {
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.username_pw_set(MQTT_USER, MQTT_PASS)
-client.tls_set(ca_certs=ca_file.name)
+client.tls_set(cert_reqs=ssl.CERT_NONE)
+client.tls_insecure_set(True)
 
 def on_connect(client, userdata, flags, reason_code, properties):
     print("Conectado a EMQX con codigo:", reason_code, flush=True)
@@ -57,6 +31,7 @@ def on_message(client, userdata, msg):
     global datos_indoor
     try:
         recibido = json.loads(msg.payload.decode())
+        print("Dato recibido:", recibido, flush=True)
         datos_indoor["sensores"]["s1"] = recibido.get("s1", 0)
         datos_indoor["sensores"]["s2"] = recibido.get("s2", 0)
         datos_indoor["sensores"]["s3"] = recibido.get("s3", 0)
