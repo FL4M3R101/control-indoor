@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Control Indoor</title>
-    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
         body { font-family: sans-serif; background: #121816; color: #e0f2f1; margin: 0; padding: 20px; }
         .contenedor { max-width: 700px; margin: auto; }
@@ -65,7 +65,7 @@
 <script>
     const statusEl = document.getElementById('status-mqtt');
 
-    const client = mqtt.connect('wss://obe16bf3.aka.us-east-1.emqxsl.com', {
+    const client = mqtt.connect('wss://obe16bf3.aka.us-east-1.emqxsl.com:8084/mqtt', {
         username: 'Indoor',
         password: 'plantas2026',
         clientId: 'Web_Directa_' + Math.random().toString(16).substr(2, 6),
