@@ -102,6 +102,11 @@
                 const elBomba = document.getElementById('estado-bomba');
                 elBomba.innerText = data.bomba_activa ? "REGANDO 🌱" : "APAGADA";
                 elBomba.style.color = data.bomba_activa ? "#00e676" : "#ff5252";
+
+                if (typeof data.modo_auto === 'boolean') {
+                    document.getElementById('modo_auto').checked = data.modo_auto;
+                }
+
             } catch (e) {
                 console.error("Error JSON:", e);
             }
