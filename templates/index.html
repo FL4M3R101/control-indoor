@@ -108,16 +108,14 @@
                 elBomba.innerText = data.bomba_activa ? "REGANDO 🌱" : "APAGADA";
                 elBomba.style.color = data.bomba_activa ? "#00e676" : "#ff5252";
 
-                if (!bloqueadoPorEdicion && typeof data.modo_auto === 'boolean') {
-    document.getElementById('modo_auto').checked = data.modo_auto;
-}
+                                if (!bloqueadoPorEdicion && typeof data.modo_auto === 'boolean') {
+                    document.getElementById('modo_auto').checked = data.modo_auto;
                 }
-
             } catch (e) {
                 console.error("Error JSON:", e);
-            }
         }
     });
+
 
     function controlBomba(accion) {
         client.publish('indoor/bomba', accion);
@@ -131,10 +129,6 @@
         });
         client.publish('indoor/config', payload);
         bloqueadoPorEdicion = false;
-        alert("Diferenciales enviados al ESP32");
-    }
-
-        client.publish('indoor/config', payload);
         alert("Diferenciales enviados al ESP32");
     }
 </script>
