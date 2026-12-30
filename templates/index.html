@@ -63,7 +63,7 @@
 </div>
 
 <script>
-        let bloqueadoPorEdicion = false;
+    let bloqueadoPorEdicion = false;
     document.getElementById('modo_auto').addEventListener('change', () => {
         bloqueadoPorEdicion = true;
     });
@@ -108,20 +108,20 @@
                 elBomba.innerText = data.bomba_activa ? "REGANDO 🌱" : "APAGADA";
                 elBomba.style.color = data.bomba_activa ? "#00e676" : "#ff5252";
 
-                                if (!bloqueadoPorEdicion && typeof data.modo_auto === 'boolean') {
+                if (!bloqueadoPorEdicion && typeof data.modo_auto === 'boolean') {
                     document.getElementById('modo_auto').checked = data.modo_auto;
                 }
-             catch (e) {
+            } catch (e) {
                 console.error("Error JSON:", e);
+            }
         }
     });
-
 
     function controlBomba(accion) {
         client.publish('indoor/bomba', accion);
     }
 
-        function guardarConfig() {
+    function guardarConfig() {
         const payload = JSON.stringify({
             auto: document.getElementById('modo_auto').checked ? 1 : 0,
             hum: parseFloat(document.getElementById('min_humedad').value),
